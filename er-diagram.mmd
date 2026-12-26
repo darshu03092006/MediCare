@@ -1,0 +1,12 @@
+erDiagram
+    users ||--o| doctors : is
+    doctors ||--o{ appointment_slots : offers
+    users ||--o{ appointments : books
+    appointment_slots ||--o{ appointments : used_by
+    doctors ||--o{ waitlist_entries : has
+    appointments ||--o| prescriptions : has
+    prescriptions ||--o{ prescription_items : contains
+    appointments ||--o| feedback : receives
+    doctors ||--o{ queue_state : runs
+    appointments ||--o{ queue_events : history
+    users ||--o{ notifications : receives

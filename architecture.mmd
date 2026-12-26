@@ -1,0 +1,33 @@
+flowchart TB
+    P[Patient] --> UI[Web Interface]
+    D[Doctor] --> UI
+    A[Admin] --> UI
+
+    UI -->|HTTP REST API Socket.IO| FL[Flask Application]
+
+    subgraph Backend
+        FL --> AUTH[Authentication and Role Management]
+        FL --> BOOK[Appointment Booking]
+        FL --> QUEUE[Live Token and Queue Management]
+        FL --> AI[Rule-Based Recommendations and Assistant]
+        FL --> NOTIF[Notifications]
+        FL --> ANALYTICS[Analytics and Reports]
+    end
+
+    AUTH --> DB[(MySQL Database)]
+    BOOK --> DB
+    QUEUE --> DB
+    AI --> DB
+    NOTIF --> DB
+    ANALYTICS --> DB
+
+    NOTIF --> SMTP[Optional SMTP Email]
+
+    subgraph DevOps
+        GIT[GitHub Repository] --> CI[GitHub Actions CI Pipeline]
+        CI --> TEST[Automated Tests]
+        CI --> DOCKER[Docker Build]
+        DOCKER --> APP[Docker Container]
+        PROM[Prometheus] -->|Metrics| APP
+        GRAF[Grafana] --> PROM
+    end
