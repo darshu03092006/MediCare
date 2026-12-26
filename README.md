@@ -1,5 +1,16 @@
-# MediCare: hospital appointment booking and management
-Academic demonstration with synthetic data. Not for clinical use.
+# MediCare – AI-Powered Smart Hospital Appointment Booking and Management System
+
+A full-stack hospital appointment and management platform built using Python Flask, MySQL, JavaScript, Docker and DevOps automation.
+
+## Project Overview
+
+MediCare helps patients book appointments, track live queues, receive notifications and access prescriptions. Doctors can manage appointments and patient queues, while administrators can monitor hospital operations through analytics and dashboards.
+
+The project also includes rule-based doctor recommendations, a hospital assistant, automated testing, CI pipelines and infrastructure monitoring using Prometheus and Grafana.
+
+**Technology:** Python, Flask, MySQL, HTML, CSS, JavaScript, Docker, GitHub Actions, Prometheus and Grafana.
+
+**Purpose:** Academic BTech Computer Science project using synthetic demonstration data. Not intended for real clinical use.
 
 ## Features
 Patient, doctor and admin dashboards; booking; waitlist; prescriptions (PDF); feedback; rule-based recommendations;
@@ -79,7 +90,7 @@ This also fills in the test status and coverage on the DevOps page.
 ## Docker and monitoring (Docker Desktop, Compose 2.23.1 or newer)
 Set `SECRET_KEY`, `DB_PASSWORD` (letters and digits), `METRICS_TOKEN` and `GRAFANA_PASSWORD` in `.env`, stop `python run.py`, then:
 ```powershell
-docker compose --profile monitoring up --build
+docker compose --profile monitoring up --build -d
 ```
 App: port 5000. Prometheus: http://127.0.0.1:9090. Grafana: http://127.0.0.1:3000 (user `admin`), dashboard "MediCare".
 Docker uses its own new database, not the MySQL on your PC.
@@ -92,15 +103,25 @@ git push
 ```
 
 ## Limitations
-- Not tested: real MySQL (MariaDB was used), Docker, Prometheus, Grafana, GitHub Actions, real SMTP, and the screens in a browser.
-- No Celery: one background thread sends reminders and email. Run one app process only.
+- Real SMTP email delivery has not been tested.
+- No Celery: one background thread handles reminders and email. Run one app process only.
 - Reminders and emails run only while the app is running.
-- The assistant matches keywords; it keeps no chat history and uses no AI API.
-- Analytics loads all records in memory, fine for demo sizes. No revenue (there is no payment data).
-- Container status covers only the app; request counters reset on restart.
-- No password reset, MFA or login rate limiting.
+- The assistant uses keyword matching; it keeps no chat history and does not use an external AI API.
+- Analytics loads records into memory, which is suitable for demonstration-sized datasets.
+- No revenue analytics because payment processing is not implemented.
+- Request counters reset when the application restarts.
+- Password reset, MFA and login rate limiting are not implemented.
+- The GitHub Actions security audit currently excludes one specific Pillow vulnerability advisory pending an updated dependency.
 
 ## Common errors
 - "running scripts is disabled": `Set-ExecutionPolicy -Scope Process RemoteSigned`
 - MySQL "Access denied": check the password in `DATABASE_URL`.
 - "Can't connect": start the MySQL service in services.msc.
+
+## Project Repository
+
+GitHub: https://github.com/darshu03092006/MediCare
+
+**Repository visibility:** Private
+
+To access the source code, the repository owner must grant collaborator access.
