@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block body %}
+<div class="panel"><h1 class="h5">Recommend a doctor</h1><form class="row g-2">
+<div class="col-md"><select class="form-select" name="department" required><option value="">Choose a specialization</option>
+{% for d in departments %}<option {{ 'selected' if d == chosen }}>{{ d }}</option>{% endfor %}</select></div>
+<div class="col-md"><select class="form-select" name="period">{% for p in ['any','morning','afternoon'] %}<option value="{{ p }}" {{ 'selected' if p == period }}>{{ p|title }} time</option>{% endfor %}</select></div>
+<div class="col-md-auto"><button class="btn btn-primary">Show doctors</button></div></form></div>
+{% for r in results %}<div class="panel"><strong>{{ r.doctor.user.name }}</strong>, score {{ r.score }} of 100<br>{{ r.reasons|join('; ') }}.</div>
+{% else %}{% if chosen %}<p>No doctor has a matching open slot. Try another time of day.</p>{% endif %}{% endfor %}
+<p class="small">Ranked by rating, open slots and how soon. This is not medical advice. <a href="{{ url_for('main.patient') }}">Back to booking</a></p>{% endblock %}

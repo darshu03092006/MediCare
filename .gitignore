@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+logs/
+coverage.xml
+test-results.xml
+.coverage
+.pytest_cache/
+medicare_dbdata_backup.tar.gz

@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block body %}
+<div class="panel"><h1 class="h4">MediCare assistant</h1><p class="small">Not medical advice. In an emergency call 112.</p>
+<div id="log" class="chat" aria-live="polite"></div>
+<div class="my-2">{% for q in ['My appointment status', 'My queue token', 'Departments', 'How do I cancel?'] %}<button class="btn btn-sm btn-outline-secondary me-1 mb-1 suggest">{{ q }}</button>{% endfor %}</div>
+<form id="ask" class="input-group"><input id="msg" class="form-control" maxlength="300" placeholder="Ask a question" aria-label="Question" required><button class="btn btn-primary">Send</button></form></div>
+<script>
+const token = "{{ csrf_token() }}", log = document.getElementById("log"), input = document.getElementById("msg");
+function say(text, who) { const d = document.createElement("div"); d.className = "bubble " + who; d.textContent = text; log.append(d); log.scrollTop = log.scrollHeight; return d; }
+async function send(text) {
+  say(text, "me");
+  try {
+    const res = await fetch("/assistant/ask", {method: "POST", headers: {"X-CSRFToken": token}, body: new URLSearchParams({message: text})});
+    const data = await res.json(), bubble = say(data.text, "bot");
+    for (const s of data.slots || []) {
+      const form = document.createElement("form"); form.method = "post"; form.action = "/book/" + s.id;
+      const hidden = document.createElement("input"); hidden.type = "hidden"; hidden.name = "csrf_token"; hidden.value = token;
+      const button = document.createElement("button"); button.className = "btn btn-sm btn-primary mt-1"; button.textContent = "Book " + s.label;
+      form.append(hidden, button); bubble.append(form);
+    }
+  } catch { say("The assistant is unavailable. Please use your dashboard.", "bot"); }
+}
+document.getElementById("ask").onsubmit = e => { e.preventDefault(); send(input.value); input.value = ""; };
+document.querySelectorAll(".suggest").forEach(b => b.onclick = () => send(b.textContent));
+</script>
+{% endblock %}

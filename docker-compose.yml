@@ -1,0 +1,58 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: medicare
+      MYSQL_USER: medicare
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes: ["dbdata:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u medicare -p$$MYSQL_PASSWORD"]
+      interval: 5s
+      retries: 30
+  web:
+    build: .
+    environment:
+      SECRET_KEY: ${SECRET_KEY}
+      DATABASE_URL: mysql+pymysql://medicare:${DB_PASSWORD}@db/medicare
+      TZ: Asia/Kolkata
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_SERVER: ${MAIL_SERVER:-}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SENDER: ${MAIL_SENDER:-}
+      HOSPITAL_INFO: ${HOSPITAL_INFO:-}
+      GITHUB_REPO: ${GITHUB_REPO:-}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      METRICS_TOKEN: ${METRICS_TOKEN:-}
+    ports: ["127.0.0.1:5000:5000"]
+    depends_on:
+      db:
+        condition: service_healthy
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    profiles: [monitoring]
+    configs:
+      - source: prometheus
+        target: /etc/prometheus/prometheus.yml
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:11.1.0
+    profiles: [monitoring]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-change-me-now}
+    volumes: ["./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+configs:
+  prometheus:
+    content: |
+      scrape_configs:
+        - job_name: medicare
+          authorization:
+            credentials: "${METRICS_TOKEN:-unset}"
+          static_configs:
+            - targets: ["web:5000"]
+volumes:
+  dbdata:
+    name: medicare_dbdata_fresh

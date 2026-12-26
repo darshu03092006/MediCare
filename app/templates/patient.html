@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "macros.html" import action %}{% block body %}
+{% include "_queue.html" %}
+<p><a class="btn btn-primary" href="{{ url_for('care.suggestions') }}">Recommend a doctor</a></p>
+{% for e in entries %}<div class="panel">{% if e.status == 'Offered' %}
+<strong>A slot is free:</strong> {{ e.doctor.user.name }}, {{ e.slot.starts_at.strftime('%d %b, %I:%M %p') }}. Claim before {{ e.expires_at.strftime('%I:%M %p') }}.
+<form method="post" action="{{ url_for('care.claim', entry_id=e.id) }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary">Claim slot</button></form>
+{% else %}You are on the waitlist for {{ e.doctor.user.name }}.{% endif %}</div>{% endfor %}
+<div class="panel"><h2 class="h5">My appointments</h2><div class="table-responsive"><table class="table align-middle">
+{% for a in mine %}<tr><td class="token">{{ a.token }}</td><td>{{ a.doctor.user.name }}<br><small>{{ a.doctor.department }}</small></td>
+<td>{{ a.slot.starts_at.strftime('%d %b, %I:%M %p') }}</td>
+<td>{{ a.status }}{% if a.id in waits %}<br><small>About {{ waits[a.id] }} min of consultations ahead</small>{% endif %}</td>
+<td>{% if a.status == 'Booked' %}{{ action(a, 'Cancelled', 'Cancel') }}{% endif %}
+{% if a.prescription %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('care.pdf', appt_id=a.id) }}">Download prescription</a>{% endif %}
+{% if a.feedback %}<div>Your rating: {{ '★' * a.feedback.rating }}</div>{% elif a.status == 'Completed' %}
+<form method="post" action="{{ url_for('care.feedback', appt_id=a.id) }}" class="d-flex gap-1 mt-1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<select class="form-select form-select-sm w-auto" name="rating" required><option value="">Stars</option>{% for n in range(5, 0, -1) %}<option>{{ n }}</option>{% endfor %}</select>
+<input class="form-control form-control-sm" name="comment" maxlength="500" placeholder="Comment (optional)">
+<button class="btn btn-sm btn-primary">Send</button></form>{% endif %}</td></tr>
+{% else %}<tr><td>No appointments yet. Book a slot below.</td></tr>{% endfor %}</table></div></div>
+<div class="panel"><h2 class="h5">Book a slot</h2>
+<form class="mb-3"><input class="form-control" name="q" value="{{ q }}" placeholder="Search doctor or department, then press Enter"></form>
+<div class="table-responsive"><table class="table align-middle">
+{% for s in slots %}<tr><td>{{ s.doctor.user.name }}</td><td>{{ s.doctor.department }}</td><td>{{ s.starts_at.strftime('%d %b, %I:%M %p') }}</td>
+<td><form method="post" action="{{ url_for('main.book_slot', slot_id=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button class="btn btn-sm btn-primary">Book</button></form></td></tr>
+{% else %}<tr><td>No open slots match.</td></tr>{% endfor %}</table></div></div>{% if full %}<div class="panel"><h2 class="h5">Fully booked doctors</h2>
+{% for d in full %}<form method="post" action="{{ url_for('care.join', doctor_id=d.id) }}" class="mb-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{{ d.user.name }} ({{ d.department }}) <button class="btn btn-sm btn-outline-secondary">Join waitlist</button></form>{% endfor %}</div>{% endif %}
+{% endblock %}

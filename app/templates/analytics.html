@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block body %}
+<h1 class="h4">Analytics</h1><form class="row g-2 mb-3">
+<label class="col-md">From<input class="form-control" type="date" name="from" value="{{ request.args.get('from','') }}"></label>
+<label class="col-md">To<input class="form-control" type="date" name="to" value="{{ request.args.get('to','') }}"></label>
+<label class="col-md">Department<select class="form-select" name="department"><option value="">All</option>{% for d in departments %}<option {{ 'selected' if d == request.args.get('department') }}>{{ d }}</option>{% endfor %}</select></label>
+<div class="col-md-auto align-self-end"><button class="btn btn-primary">Apply</button> <a class="btn btn-outline-secondary" href="{{ url_for('analytics.export', **request.args) }}">Export CSV</a></div></form>
+<div class="row">{% for k, v in r.cards.items() %}<div class="col-6 col-md-3"><div class="panel"><div class="token">{{ v }}</div>{{ k }}</div></div>{% endfor %}</div>
+<div class="row">{% for name in r.charts %}<div class="col-md-6"><div class="panel"><h2 class="h6">{{ name }}</h2><canvas id="c{{ loop.index0 }}"></canvas></div></div>{% endfor %}</div>
+<div class="panel table-responsive"><table class="table"><tr><th>Doctor</th><th>Department</th><th>Total</th><th>Completed</th><th>Cancelled</th><th>Rating</th></tr>
+{% for d in r.doctors %}<tr><td>{{ d.name }}</td><td>{{ d.department }}</td><td>{{ d.total }}</td><td>{{ d.completed }}</td><td>{{ d.cancelled }}</td><td>{{ d.rating or 'None' }}</td></tr>{% endfor %}</table></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const charts = {{ r.charts|tojson }};
+{{ r.charts.keys()|list|tojson }}.forEach((name, i) => new Chart(document.getElementById("c" + i), {type: "bar",
+  data: {labels: charts[name].map(r => r[0]), datasets: [{label: "Count", data: charts[name].map(r => r[1]), backgroundColor: "#0f7c80"}]},
+  options: {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}}}));
+</script>
+{% endblock %}

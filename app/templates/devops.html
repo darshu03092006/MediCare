@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<h1 class="h4">DevOps dashboard</h1><div class="row">{% for title, data in [('Services', services), ('Performance', metrics)] %}
+<div class="col-lg-6"><div class="panel"><h2 class="h5">{{ title }}</h2><table class="table">{% for k, v in data.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</table></div></div>{% endfor %}</div>
+<div class="panel"><h2 class="h5">Recent warnings and errors</h2><pre style="max-height:20rem;overflow:auto">{{ logs or 'No warnings or errors logged.' }}</pre>
+<a href="{{ url_for('main.health') }}">API health check</a></div>
+{% endblock %}

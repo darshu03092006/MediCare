@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<div class="panel"><h1 class="h4">Notifications</h1>
+<form method="post" action="{{ url_for('alerts.read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary mb-3">Mark all read</button></form>
+{% for n in items %}<div class="border-top py-2 {{ '' if n.is_read else 'fw-bold' }}">{{ n.message }}<br>
+<small class="text-muted">{{ n.created_at.strftime('%d %b, %I:%M %p') }}. Email: {{ n.email_status.replace('_', ' ') }}</small>
+{% if not n.is_read %}<form method="post" action="{{ url_for('alerts.read', nid=n.id) }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-link btn-sm">Mark read</button></form>{% endif %}</div>
+{% else %}<p>No notifications yet.</p>{% endfor %}</div>
+{% endblock %}

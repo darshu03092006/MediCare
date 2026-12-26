@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+{% include "_queue.html" %}
+<div class="row">{% for k, v in stats.items() %}<div class="col-6 col-md"><div class="panel"><div class="token">{{ v }}</div>{{ k }}</div></div>{% endfor %}</div>
+<div class="panel"><h2 class="h5">Recent appointments</h2><div class="table-responsive"><table class="table">
+{% for a in recent %}<tr><td>{{ a.patient.name }}</td><td>{{ a.doctor.user.name }}</td><td>{{ a.slot.starts_at.strftime('%d %b, %I:%M %p') }}</td><td>{{ a.status }}</td></tr>
+{% else %}<tr><td>No appointments yet.</td></tr>{% endfor %}</table></div></div><div class="panel"><h2 class="h5">Patient feedback</h2>
+{% for r in reviews %}<p>{{ '★' * r.rating }} {{ r.appointment.doctor.user.name }}: {{ r.comment }}</p>{% else %}<p>No feedback yet.</p>{% endfor %}</div>
+{% endblock %}

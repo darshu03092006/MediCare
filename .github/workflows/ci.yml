@@ -1,0 +1,16 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt flake8 pytest-cov pip-audit
+      - run: flake8 . --select=E9,F
+      - run: SECRET_KEY=ci DATABASE_URL=sqlite:// python -m pytest --cov=app --cov-report=xml --junitxml=test-results.xml
+      - run: pip-audit -r requirements.txt
+      - run: SECRET_KEY=ci DB_PASSWORD=ci docker compose --profile monitoring config -q
+      - run: docker build -t medicare .
+      - run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.3 image --severity HIGH,CRITICAL medicare

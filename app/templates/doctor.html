@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "macros.html" import action %}{% block body %}
+{% include "_queue.html" %}
+<div class="panel"><h2 class="h5">Add availability</h2><form method="post" class="row g-2">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="col-md">Date<input class="form-control" type="date" name="date" required></label>
+<label class="col-md">From<input class="form-control" type="time" name="start" required></label>
+<label class="col-md">To<input class="form-control" type="time" name="end" required></label>
+<label class="col-md">Minutes each<input class="form-control" type="number" name="minutes" value="15" min="5" max="120"></label>
+<div class="col-12"><button class="btn btn-primary">Add slots</button></div></form></div>
+<div class="panel"><h2 class="h5">Patient queue</h2><div class="table-responsive"><table class="table align-middle">
+{% for a in queue %}<tr><td class="token">{{ a.token }}</td><td>{{ a.patient.name }}</td><td>{{ a.slot.starts_at.strftime('%d %b, %I:%M %p') }}</td>
+<td>{{ action(a, 'Completed', 'Mark completed') }} {{ action(a, 'Cancelled', 'Reject') }} {% if a.prescription %}<a href="{{ url_for('care.pdf', appt_id=a.id) }}">Download prescription</a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('care.prescribe', appt_id=a.id) }}">Prescribe</a>{% endif %}</td></tr>
+{% else %}<tr><td>No patients waiting.</td></tr>{% endfor %}</table></div></div><div class="panel"><h2 class="h5">Completed visits and feedback</h2>
+{% for a in done %}<p>{{ a.patient.name }}, {{ a.day.strftime('%d %b') }} {% if a.prescription %}<a href="{{ url_for('care.pdf', appt_id=a.id) }}">Download prescription</a>{% else %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('care.prescribe', appt_id=a.id) }}">Prescribe</a>{% endif %}
+{% if a.feedback %}<br>{{ '★' * a.feedback.rating }} {{ a.feedback.comment }}{% endif %}</p>{% else %}<p>No completed visits yet.</p>{% endfor %}</div>
+{% endblock %}

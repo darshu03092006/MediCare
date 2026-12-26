@@ -1,0 +1,43 @@
+<div class="panel"><h2 class="h5">Live queue today</h2>
+<div id="queue" aria-live="polite">Loading...</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.min.js"></script>
+<script>
+(() => {
+  const box = document.getElementById("queue"), token = "{{ csrf_token() }}";
+  const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; e.className = cls || ""; return e; };
+  async function act(action, version) {
+    const res = await fetch("/queue/" + action, {method: "POST", headers: {"X-CSRFToken": token},
+      body: new URLSearchParams({version})});
+    if (!res.ok) alert((await res.json()).error);
+    location.reload();
+  }
+  async function load() {
+    const res = await fetch("/queue/data");
+    if (!res.ok) return;
+    const data = await res.json();
+    box.replaceChildren();
+    if (!data.queues.length) box.append(el("p", "No queue for you today."));
+    for (const q of data.queues) {
+      if (data.role === "patient") {
+        const where = q.position ? `Position ${q.position}, about ${q.wait} min` : "It is your turn now";
+        box.append(el("p", `${q.doctor}: your token ${q.token}. Now serving ${q.current ?? "none"}. ${where}.`));
+        if (q.position && q.position <= 2) box.append(el("div", "Your turn is near. Please be ready.", "alert alert-warning"));
+        continue;
+      }
+      const now = q.current ? `token ${q.current.token}, ${q.current.patient}` : "nobody";
+      box.append(el("p", `${q.doctor}: serving ${now}. ${q.waiting.length} waiting.`, "fw-bold"));
+      box.append(el("p", q.waiting.map(w => `#${w.token} ${w.patient}`).join(", ")));
+      if (data.role !== "doctor") continue;
+      const actions = q.current ? ["completed", "skipped", "absent"] : (q.waiting.length ? ["next"] : []);
+      for (const a of actions) {
+        const b = el("button", a === "next" ? "Call next" : "Mark " + a, "btn btn-sm btn-primary me-2");
+        b.onclick = () => { b.disabled = true; act(a, q.version); };
+        box.append(b);
+      }
+    }
+  }
+  load();
+  setInterval(load, 10000);  // polling fallback
+  if (window.io) io().on("queue_changed", load);
+})();
+</script>

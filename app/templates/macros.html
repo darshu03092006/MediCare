@@ -1,0 +1,2 @@
+{% macro action(a, name, label) %}<form method="post" action="{{ url_for('main.update', appt_id=a.id, action=name) }}" class="d-inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-secondary">{{ label }}</button></form>{% endmacro %}

@@ -1,0 +1,10 @@
+:root{--ink:#10324a;--teal:#0f7c80;--mist:#f3f8f9}
+body{background:var(--mist);color:var(--ink);font-family:'Figtree',system-ui,sans-serif}
+.navbar{background:var(--ink)}
+.panel{background:#fff;border:1px solid #d8e6e9;border-radius:10px;padding:1.25rem;margin-bottom:1.5rem}
+.btn-primary{--bs-btn-bg:var(--teal);--bs-btn-border-color:var(--teal);--bs-btn-hover-bg:#0b6265}
+.token{font-size:2rem;font-weight:700;color:var(--teal);line-height:1}
+.chat{height:22rem;overflow:auto;background:var(--mist);border-radius:8px;padding:.75rem}
+.bubble{max-width:85%;padding:.5rem .75rem;border-radius:12px;margin-bottom:.5rem;background:#fff;width:fit-content}
+.bubble.me{margin-left:auto;background:var(--teal);color:#fff}
+.panel{box-shadow:0 2px 8px #10324a0d}
